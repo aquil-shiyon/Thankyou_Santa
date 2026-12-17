@@ -1,6 +1,6 @@
 # For My Secret Santa 🎀
 
-An interactive, multi-chapter digital thank-you gift built as a single self-contained HTML file.
+An interactive, multi-chapter digital thank-you gift built as a static web experience.
 
 ## Overview
 
@@ -15,17 +15,19 @@ Each chapter pairs a gift photo and personal thank-you note with a mini-game tha
 
 ## Features
 
-- **Self-Contained Delivery**: All gift photos, the finale portrait, and background music are embedded directly inside [`For My Secret Santa.html`](./For%20My%20Secret%20Santa.html) as base64 data URIs so it works offline from a single file (internet access is only used for Google Fonts and Tailwind CSS CDN).
+- **Organized Static Assets**: Photos and background music are stored cleanly under [`assets/`](./assets/) so [`index.html`](./index.html) stays lightweight and fast to load.
 - **Looped Background Music**: Plays continuously across chapters with an automatic first-interaction fallback for browser autoplay policies and a fixed bottom-right mute/unmute button (`🔊` / `🔇`).
 - **Progress Navigation**: Top progress ribbon tracks unlocked chapters so completed levels can be revisited.
 
 ## Running Locally
 
-Open [`For My Secret Santa.html`](./For%20My%20Secret%20Santa.html) directly in any modern web browser (Chrome, Edge, Firefox, or Safari).
+Serve the repository folder over HTTP (for example `npx serve` or VS Code Live Server) so canvas pixel sampling for the final `"REBECCA"` character portrait runs without `file://` origin restrictions, then open `http://localhost:<port>/`.
 
 ## Repository Files
 
-- `For My Secret Santa.html` — Complete interactive web page with embedded media.
+- `index.html` — Main interactive web page.
+- `assets/` — Gift photos (`1-coffee-mug.jpg` through `5-my-santa.jpg`) and `background-music.mp3`.
+- `vercel.json` — Vercel routing configuration serving `index.html` at `/` while preserving `/assets/*`.
 - `README.md` — Project documentation.
 - `.gitignore` — Ignores OS, editor, and temporary files.
 - `.gitattributes` — Enforces consistent LF line endings and binary asset handling.

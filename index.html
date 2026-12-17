@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For My Secret Santa 🎀</title>
+  <!-- Google Fonts: Playfair Display, Caveat, Quicksand, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,600;1,700&family=Quicksand:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            blush: '#FFF6F8',
+            stripe: '#FCE4EC',
+            roseDust: '#E88EA5',
+            ribbon: '#F4B6C2',
+            berry: '#C95B75',
+            berryDark: '#A8445D',
+            sage: '#B7C9B4',
+            sageDark: '#7C9478',
+            cocoa: '#4A3539',
+            taupe: '#8C6B72',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            script: ['"Caveat"', 'cursive'],
+            sans: ['"Quicksand"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          boxShadow: {
+            soft: '0 12px 35px -8px rgba(201, 91, 117, 0.16), 0 4px 14px -4px rgba(232, 142, 165, 0.22)',
+            polaroid: '0 10px 25px -5px rgba(74, 53, 57, 0.12), 0 2px 6px rgba(232, 142, 165, 0.18)',
+            glow: '0 8px 25px -2px rgba(201, 91, 117, 0.45)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Vertical Pastel Pink Striped Background */
+    body {
+      background-color: #fff6f8;
+      background-image: repeating-linear-gradient(90deg,
+          #fff6f8 0px,
+          #fff6f8 24px,
+          #fce4ec 24px,
+          #fce4ec 48px);
+      color: #4a3539;
+      font-family: 'Quicksand', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Subtle Paper Grain Overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(201, 91, 117, 0.04) 1px, transparent 1px);
+      background-size: 16px 16px;
+      z-index: 0;
+    }
+
+    /* Lace / Scalloped Card Styling */
+    .lace-card {
+      position: relative;
+      background: #fffdfd;
+      border-radius: 28px;
+      border: 2px solid #f4b6c2;
+      box-shadow: 0 14px 36px -10px rgba(201, 91, 117, 0.18),
+        0 0 0 6px rgba(255, 255, 255, 0.72),
+        0 0 0 8px rgba(244, 182, 194, 0.55);
+    }
+
+    .scallop-box {
+      background: #fff8fa;
+      border: 2px dashed #e88ea5;
+      border-radius: 22px;
+      box-shadow: inset 0 2px 10px rgba(244, 182, 194, 0.25);
+    }
+
+    /* Polaroid Washi Tape */
+    .washi-tape {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-3deg);
+      width: 96px;
+      height: 24px;
+      background: repeating-linear-gradient(-45deg,
+          rgba(244, 182, 194, 0.72),
+          rgba(244, 182, 194, 0.72) 6px,
+          rgba(255, 246, 248, 0.85) 6px,
+          rgba(255, 246, 248, 0.85) 12px);
+      border-radius: 4px;
+      box-shadow: 0 2px 6px rgba(74, 53, 57, 0.08);
+      z-index: 10;
+    }
+
+    /* Striped Card Backs for Memory Game */
+    .memory-card-inner {
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .memory-card.flipped .memory-card-inner,
+    .memory-card.matched .memory-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .memory-face {
+      backface-visibility: hidden;
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .memory-back {
+      background: repeating-linear-gradient(90deg,
+          #fce4ec 0px,
+          #fce4ec 8px,
+          #f4b6c2 8px,
+          #f4b6c2 16px);
+      border: 2px solid #e88ea5;
+    }
+
+    .memory-front {
+      background: #ffffff;
+      border: 2px solid #e88ea5;
+      transform: rotateY(180deg);
+    }
+
+    .memory-card.matched .memory-front {
+      border-color: #b7c9b4;
+      background: #f6fbf5;
+    }
+
+    /* Floating Sparkles / Petals */
+    .floating-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .floater {
+      position: absolute;
+      top: -40px;
+      opacity: 0.65;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-10vh) rotate(0deg) translateX(0px);
+        opacity: 0;
+      }
+
+      12% {
+        opacity: 0.7;
+      }
+
+      85% {
+        opacity: 0.65;
+      }
+
+      100% {
+        transform: translateY(110vh) rotate(360deg) translateX(28px);
+        opacity: 0;
+      }
+    }
+
+    /* Page Transition */
+    .page-section {
+      display: none;
+      animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.985);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Rhythm Pad Glow */
+    .rhythm-pad {
+      transition: all 0.2s ease;
+    }
+
+    .rhythm-pad.glowing {
+      transform: scale(1.08);
+      box-shadow: 0 0 0 5px #f4b6c2, 0 0 25px #e88ea5 !important;
+      background-color: #fce4ec !important;
+      border-color: #c95b75 !important;
+    }
+
+    /* Lily Growth Animation */
+    .lily-stage {
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: bottom center;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Colored Character Portrait Canvas */
+    #rebecca-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #1b1114;
+      user-select: none;
+    }
+
+    /* Sparkle Sweep Overlay for Magic Reveal */
+    .sparkle-sweep {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(115deg,
+          transparent 30%,
+          rgba(255, 255, 255, 0.85) 50%,
+          transparent 70%);
+      transform: translateX(-120%);
+    }
+
+    .sparkle-sweep.active {
+      animation: sweep 1.6s ease-in-out forwards;
+    }
+
+    @keyframes sweep {
+      to {
+        transform: translateX(120%);
+      }
+    }
+
+    /* Gentle Bounce for Treasure Boxes */
+    .treasure-box {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease;
+    }
+
+    .treasure-box:hover:not(:disabled) {
+      transform: translateY(-4px) scale(1.03);
+    }
+  </style>
+</head>
+
+<body class="relative antialiased selection:bg-ribbon selection:text-cocoa">
+  <!-- Floating Petals & Sparkles Layer -->
+  <div id="floating-layer" class="floating-layer" aria-hidden="true"></div>
+
+  <!-- Confetti Burst Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Background Music & Fixed Bottom-Right Mute Button -->
+  <audio id="bg-music"
+    src="assets/background-music.mp3"
+    loop preload="auto"></audio>
+  <button id="mute-btn" type="button" onclick="toggleMusicMute(event)" aria-label="Mute background music"
+    aria-pressed="false" title="Mute music"
+    class="fixed bottom-5 right-5 z-50 w-12 h-12 rounded-full bg-white/95 hover:bg-stripe border-2 border-ribbon text-berry shadow-soft flex items-center justify-center text-xl transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer">
+    🔊
+  </button>
+
+  <!-- Main Container -->
+  <main class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <!-- Persistent Top Progress Bar (Visible on Pages 1–5) -->
+    <nav id="progress-nav" class="hidden mb-8 max-w-xl mx-auto" aria-label="Gift Journey Progress">
+      <div class="relative flex items-center justify-between px-3">
+        <!-- Ribbon Track -->
+        <div
+          class="absolute left-6 right-6 top-1/2 -translate-y-1/2 h-2 bg-white/90 border border-ribbon rounded-full overflow-hidden shadow-inner">
+          <div id="progress-fill"
+            class="h-full bg-gradient-to-r from-ribbon via-roseDust to-berry transition-all duration-500 rounded-full"
+            style="width: 0%"></div>
+        </div>
+        <!-- 5 Progress Nodes (Pages 1–5) -->
+        <button onclick="goToPageIfUnlocked(1)" data-node="1"
+          class="progress-node relative z-10 w-10 h-10 rounded-full bg-white border-2 border-ribbon flex items-center justify-center text-sm font-bold text-taupe shadow-sm transition-all duration-300"
+          title="Gift 1: Coffee Mug">
+          ☕
+        </button>
+        <button onclick="goToPageIfUnlocked(2)" data-node="2"
+          class="progress-node relative z-10 w-10 h-10 rounded-full bg-white border-2 border-ribbon flex items-center justify-center text-sm font-bold text-taupe shadow-sm transition-all duration-300"
+          title="Gift 2: Peace Lily & Muffin">
+          🪴
+        </button>
+        <button onclick="goToPageIfUnlocked(3)" data-node="3"
+          class="progress-node relative z-10 w-10 h-10 rounded-full bg-white border-2 border-ribbon flex items-center justify-center text-sm font-bold text-taupe shadow-sm transition-all duration-300"
+          title="Gift 3: Perfume">
+          ✨
+        </button>
+        <button onclick="goToPageIfUnlocked(4)" data-node="4"
+          class="progress-node relative z-10 w-10 h-10 rounded-full bg-white border-2 border-ribbon flex items-center justify-center text-sm font-bold text-taupe shadow-sm transition-all duration-300"
+          title="Gift 4: Crossbody Backpack">
+          🎒
+        </button>
+        <button onclick="goToPageIfUnlocked(5)" data-node="5"
+          class="progress-node relative z-10 w-10 h-10 rounded-full bg-white border-2 border-ribbon flex items-center justify-center text-sm font-bold text-taupe shadow-sm transition-all duration-300"
+          title="Grand Finale">
+          🎀
+        </button>
+      </div>
+      <p id="progress-label" class="text-center text-xs font-semibold tracking-wider uppercase text-taupe mt-2.5">
+        Chapter 1 of 5
+      </p>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- PAGE 0: OPENING WELCOME PAGE               -->
+    <!-- ========================================== -->
+    <section id="page-0" class="page-section active">
+      <div class="lace-card max-w-2xl mx-auto p-8 sm:p-12 text-center mt-8 sm:mt-12">
+        <!-- SVG Pink Silk Ribbon Bow at Top -->
+        <div class="absolute -top-9 left-1/2 -translate-x-1/2 w-28 h-20 drop-shadow-md pointer-events-none">
+          <svg viewBox="0 0 140 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Left tail -->
+            <path d="M62 45 C48 62, 34 72, 24 85 L44 76 L50 87 C56 72, 64 58, 68 48 Z" fill="#E88EA5" stroke="#C95B75"
+              stroke-width="2" />
+            <!-- Right tail -->
+            <path d="M78 45 C92 62, 106 72, 116 85 L96 76 L90 87 C84 72, 76 58, 72 48 Z" fill="#E88EA5" stroke="#C95B75"
+              stroke-width="2" />
+            <!-- Left loop -->
+            <path d="M65 40 C42 12, 6 12, 12 40 C16 60, 48 52, 65 44 Z" fill="#F4B6C2" stroke="#C95B75"
+              stroke-width="2" />
+            <path d="M58 38 C42 22, 22 25, 24 38" stroke="#FFF6F8" stroke-width="2.5" stroke-linecap="round"
+              opacity="0.8" />
+            <!-- Right loop -->
+            <path d="M75 40 C98 12, 134 12, 128 40 C124 60, 92 52, 75 44 Z" fill="#F4B6C2" stroke="#C95B75"
+              stroke-width="2" />
+            <path d="M82 38 C98 22, 118 25, 116 38" stroke="#FFF6F8" stroke-width="2.5" stroke-linecap="round"
+              opacity="0.8" />
+            <!-- Center knot -->
+            <rect x="59" y="30" width="22" height="22" rx="9" fill="#C95B75" />
+            <rect x="63" y="33" width="14" height="6" rx="3" fill="#F4B6C2" opacity="0.45" />
+          </svg>
+        </div>
+
+        <div
+          class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-stripe border border-ribbon text-berry text-xs font-bold tracking-widest uppercase mb-5 mt-4">
+          <span>A Little Digital Gift</span>
+          <span>🎀</span>
+        </div>
+
+        <h1 class="font-serif italic text-4xl sm:text-6xl font-bold text-cocoa leading-tight mb-5">
+          For My Secret Santa
+        </h1>
+
+        <div class="w-24 h-0.5 bg-gradient-to-r from-transparent via-roseDust to-transparent mx-auto mb-6"></div>
+
+        <p class="text-base sm:text-lg text-cocoa/90 leading-relaxed max-w-lg mx-auto mb-6 font-medium">
+          First things first, thank you for all the lovely gifts and for making this whole experience so special. I
+          genuinely appreciate every little surprise and the thought behind it. So here's my little attempt at returning
+          some of that happiness. I've put together a few fun levels for you to complete before you unlock the final
+          surprise. Hope you enjoy this little adventure as much as I enjoyed putting it together!
+        </p>
+
+
+
+        <button onclick="navigateTo(1)"
+          class="group inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-berry hover:bg-berryDark text-white font-bold text-base sm:text-lg shadow-glow transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0">
+          <span>Start the Surprise</span>
+          <span class="transition-transform duration-300 group-hover:translate-x-1">→</span>
+        </button>
+
+        <p class="text-xs text-taupe mt-6 flex items-center justify-center gap-1.5">
+          (PS: As a fresher the budget was a little tight, but creativity was fortunately free. 😂)
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PAGE 1: GIFT 1 — COFFEE MUG (MEMORY MATCH) -->
+    <!-- ========================================== -->
+    <section id="page-1" class="page-section">
+      <div class="lace-card p-6 sm:p-10 mt-6">
+        <!-- Small Top Bow -->
+        <div class="absolute -top-6 left-1/2 -translate-x-1/2 text-3xl select-none drop-shadow-sm">🎀</div>
+
+        <div class="text-center mb-8 mt-2">
+          <h2 class="font-serif italic text-3xl sm:text-4xl font-bold text-cocoa mt-3">
+            “Best Bro in the Universe”
+          </h2>
+        </div>
+
+        <!-- 2-Column Responsive Layout -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+          <!-- LEFT: Always-Visible Polaroid Gift Section -->
+          <div class="flex flex-col items-center">
+            <div
+              class="relative bg-white p-3.5 pb-6 rounded-xl shadow-polaroid border border-stripe rotate-[-1.5deg] hover:rotate-0 transition-transform duration-300 w-full max-w-xs">
+              <div class="washi-tape"></div>
+              <!-- Gift 1 Image: Coffee Mug -->
+              <div class="aspect-square rounded-lg bg-blush border border-ribbon/50 overflow-hidden relative">
+                <img
+                  src="assets/1-coffee-mug.jpg"
+                  alt="Best Bro in the Universe Coffee Mug" class="w-full h-full object-cover" />
+              </div>
+              <p class="font-script text-xl text-cocoa text-center mt-3">
+                Akkaaaa... ROSE milk eppo tharvinge?? ♡
+              </p>
+            </div>
+
+            <!-- Always-Visible Thank You Note -->
+            <div class="mt-4 w-full max-w-xs bg-white border border-ribbon/70 rounded-2xl p-4 shadow-sm text-center">
+              <p class="font-script text-xl text-berry mb-1">A little thank you...</p>
+              <p class="text-sm text-cocoa/90 leading-relaxed">
+                <!-- EDIT YOUR PERSONAL MESSAGE HERE -->
+                I'll try my best to live up to it, so expect more tantrums from your "thambi" now on😂. Thank you for
+                the mug and chocolates, absolutely loved them!
+              </p>
+            </div>
+          </div>
+
+          <!-- RIGHT: Win-to-Proceed Game — Cozy Memory Match (3x4) -->
+          <div class="scallop-box p-5 sm:p-6 flex flex-col justify-between h-full">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-serif italic text-xl font-bold text-cocoa">3×4 Memory Match</h3>
+                <span id="memory-status"
+                  class="text-xs font-bold px-2.5 py-1 rounded-full bg-white border border-ribbon text-berry">
+                  0 / 6 pairs
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-taupe mb-4">
+                Flip the striped cards and match all 6 holiday pairs to unlock Gift 2!
+              </p>
+
+              <!-- 3x4 Grid (12 cards) -->
+              <div id="memory-grid" class="grid grid-cols-4 gap-2.5 max-w-sm mx-auto">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <div class="mt-6 flex items-center justify-between gap-2">
+              <button onclick="initMemoryGame()"
+                class="text-xs font-semibold text-taupe hover:text-berry underline underline-offset-4 transition-colors">
+                Reset cards
+              </button>
+              <span id="win-badge-1"
+                class="hidden text-xs font-bold text-sageDark bg-sage/30 px-3 py-1 rounded-full border border-sage">
+                Won! Unlocked ✓
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Locked / Unlocked Next Button -->
+        <div class="mt-10 pt-6 border-t border-ribbon/50 flex justify-center">
+          <button id="next-btn-1" disabled onclick="navigateTo(2)"
+            class="px-8 py-3.5 rounded-full font-bold text-sm sm:text-base transition-all duration-300 flex items-center gap-2 bg-stripe text-taupe border border-ribbon cursor-not-allowed">
+            <span>Win the game to unlock the next gift 🔒</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PAGE 2: GIFT 2 — PEACE LILY & MUFFIN       -->
+    <!-- ========================================== -->
+    <section id="page-2" class="page-section">
+      <div class="lace-card p-6 sm:p-10 mt-6">
+        <div class="absolute -top-6 left-1/2 -translate-x-1/2 text-3xl select-none drop-shadow-sm">🎀</div>
+
+        <div class="text-center mb-8 mt-2">
+          <h2 class="font-serif italic text-3xl sm:text-4xl font-bold text-cocoa mt-3">
+            Calm &amp; Cozy
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+          <!-- LEFT: Polaroid Gift Section -->
+          <div class="flex flex-col items-center">
+            <div
+              class="relative bg-white p-3.5 pb-6 rounded-xl shadow-polaroid border border-stripe rotate-[1.5deg] hover:rotate-0 transition-transform duration-300 w-full max-w-xs">
+              <div class="washi-tape"></div>
+              <div class="aspect-square rounded-lg bg-blush border border-sage/60 overflow-hidden">
+                <img
+                  src="assets/2-peace-lily.jpg"
+                  alt="Peace Lily and Gift" class="w-full h-full object-cover object-center" />
+              </div>
+              <p class="font-script text-xl text-cocoa text-center mt-3">
+                calm vibes &amp; sweet treats ✿
+              </p>
+            </div>
+
+            <div class="mt-4 w-full max-w-xs bg-white border border-ribbon/70 rounded-2xl p-4 shadow-sm text-center">
+              <p class="font-script text-xl text-berry mb-1">A little thank you...</p>
+              <p class="text-sm text-cocoa/90 leading-relaxed">
+                <!-- EDIT YOUR PERSONAL MESSAGE HERE -->
+                Now my desk finally looks alive! 🌱 The little peace lily has already found its place, and the muffin
+                did a great job resolving my sugar cravings. 😂 Thank you for this thoughtful combination, loved it!
+              </p>
+            </div>
+          </div>
+
+          <!-- RIGHT: Win-to-Proceed Game — Small Maze (9x9) -->
+          <div class="scallop-box p-5 sm:p-6 flex flex-col justify-between h-full">
+            <div class="text-center">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-serif italic text-xl font-bold text-cocoa">Pastel Garden Maze</h3>
+                <span id="maze-status"
+                  class="text-xs font-bold px-2.5 py-1 rounded-full bg-white border border-ribbon text-berry">
+                  Reach the 🌿
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-taupe mb-3 text-left">
+                Guide the <strong>🧁</strong> to the Peace Lily <strong>🌿</strong> using your arrow keys, WASD, or the
+                buttons below!
+              </p>
+
+              <!-- 9x9 Maze Grid -->
+              <div id="maze-grid"
+                class="grid grid-cols-9 gap-0.5 bg-ribbon/60 p-1.5 rounded-2xl border-2 border-roseDust max-w-[288px] mx-auto shadow-inner">
+                <!-- Populated by JS -->
+              </div>
+
+              <!-- On-screen Directional Pad (Mobile & Mouse friendly) -->
+              <div class="mt-4 flex flex-col items-center gap-1.5 select-none">
+                <button onclick="movePlayer(0, -1)"
+                  class="w-11 h-11 rounded-xl bg-white border-2 border-ribbon text-berry font-bold shadow-sm hover:bg-stripe active:scale-95 transition-all"
+                  aria-label="Move Up">
+                  ↑
+                </button>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="movePlayer(-1, 0)"
+                    class="w-11 h-11 rounded-xl bg-white border-2 border-ribbon text-berry font-bold shadow-sm hover:bg-stripe active:scale-95 transition-all"
+                    aria-label="Move Left">
+                    ←
+                  </button>
+                  <button onclick="movePlayer(0, 1)"
+                    class="w-11 h-11 rounded-xl bg-white border-2 border-ribbon text-berry font-bold shadow-sm hover:bg-stripe active:scale-95 transition-all"
+                    aria-label="Move Down">
+                    ↓
+                  </button>
+                  <button onclick="movePlayer(1, 0)"
+                    class="w-11 h-11 rounded-xl bg-white border-2 border-ribbon text-berry font-bold shadow-sm hover:bg-stripe active:scale-95 transition-all"
+                    aria-label="Move Right">
+                    →
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 flex items-center justify-between">
+              <button onclick="initMazeGame()"
+                class="text-xs font-semibold text-taupe hover:text-berry underline underline-offset-4 transition-colors">
+                Reset maze
+              </button>
+              <span id="win-badge-2"
+                class="hidden text-xs font-bold text-sageDark bg-sage/30 px-3 py-1 rounded-full border border-sage">
+                Won! Unlocked ✓
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-10 pt-6 border-t border-ribbon/50 flex justify-center">
+          <button id="next-btn-2" disabled onclick="navigateTo(3)"
+            class="px-8 py-3.5 rounded-full font-bold text-sm sm:text-base transition-all duration-300 flex items-center gap-2 bg-stripe text-taupe border border-ribbon cursor-not-allowed">
+            <span>Win the game to unlock the next gift 🔒</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PAGE 3: GIFT 3 — PERFUME (RHYTHM BEAT TAP) -->
+    <!-- ========================================== -->
+    <section id="page-3" class="page-section">
+      <div class="lace-card p-6 sm:p-10 mt-6">
+        <div class="absolute -top-6 left-1/2 -translate-x-1/2 text-3xl select-none drop-shadow-sm">🎀</div>
+
+        <div class="text-center mb-8 mt-2">
+          <h2 class="font-serif italic text-3xl sm:text-4xl font-bold text-cocoa mt-3">
+            The Perfume (That Made Me Dance)
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+          <!-- LEFT: Polaroid Gift Section -->
+          <div class="flex flex-col items-center">
+            <div
+              class="relative bg-white p-3.5 pb-6 rounded-xl shadow-polaroid border border-stripe rotate-[-1deg] hover:rotate-0 transition-transform duration-300 w-full max-w-xs">
+              <div class="washi-tape"></div>
+              <div class="aspect-square rounded-lg bg-blush border border-ribbon/50 overflow-hidden">
+                <img
+                  src="assets/3-perfume.jpg"
+                  alt="Perfume Gift Set" class="w-full h-full object-cover" />
+              </div>
+              <p class="font-script text-xl text-cocoa text-center mt-3">
+                Dance worthy scent ♪
+              </p>
+            </div>
+
+            <div class="mt-4 w-full max-w-xs bg-white border border-ribbon/70 rounded-2xl p-4 shadow-sm text-center">
+              <p class="font-script text-xl text-berry mb-1">A little thank you...</p>
+              <p class="text-sm text-cocoa/90 leading-relaxed">
+                <!-- EDIT YOUR PERSONAL MESSAGE HERE -->
+                Looks like my presence just got an upgrade! 😂 Now I can make an entrance and leave a good impression,
+                literally. Thank you for the perfume, definitely going to put this one to good use!
+              </p>
+            </div>
+          </div>
+
+          <!-- RIGHT: Win-to-Proceed Game — Hit the Mole 5 Times -->
+          <div class="scallop-box p-5 sm:p-6 flex flex-col justify-between h-full">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-serif italic text-xl font-bold text-cocoa">Hit the Mole!</h3>
+                <span id="mole-score"
+                  class="text-xs font-bold px-2.5 py-1 rounded-full bg-white border border-ribbon text-berry">
+                  0 / 5 hits
+                </span>
+              </div>
+              <p id="mole-message" class="text-xs sm:text-sm text-taupe mb-4">
+                Tap <strong>Start Game</strong> and bonk the playful mole <strong>5 times</strong> as it pops up!
+              </p>
+
+              <!-- 3x3 Pastel Garden Holes -->
+              <div id="mole-grid" class="grid grid-cols-3 gap-3 max-w-xs mx-auto mb-5">
+                <!-- Populated by JS -->
+              </div>
+
+              <button id="start-mole-btn" onclick="startMoleGame()"
+                class="w-full py-2.5 rounded-full bg-berry hover:bg-berryDark text-white font-bold text-sm shadow-sm transition-all active:scale-95">
+                Start Game 🐹
+              </button>
+            </div>
+
+            <div class="mt-4 flex items-center justify-between">
+              <button onclick="resetMoleGame()"
+                class="text-xs font-semibold text-taupe hover:text-berry underline underline-offset-4 transition-colors">
+                Reset
+              </button>
+              <span id="win-badge-3"
+                class="hidden text-xs font-bold text-sageDark bg-sage/30 px-3 py-1 rounded-full border border-sage">
+                Won! Unlocked ✓
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-10 pt-6 border-t border-ribbon/50 flex justify-center">
+          <button id="next-btn-3" disabled onclick="navigateTo(4)"
+            class="px-8 py-3.5 rounded-full font-bold text-sm sm:text-base transition-all duration-300 flex items-center gap-2 bg-stripe text-taupe border border-ribbon cursor-not-allowed">
+            <span>Win the game to unlock the next gift 🔒</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PAGE 4: GIFT 4 — CROSSBODY BACKPACK        -->
+    <!-- ========================================== -->
+    <section id="page-4" class="page-section">
+      <div class="lace-card p-6 sm:p-10 mt-6">
+        <div class="absolute -top-6 left-1/2 -translate-x-1/2 text-3xl select-none drop-shadow-sm">🎀</div>
+
+        <div class="text-center mb-8 mt-2">
+          <h2 class="font-serif italic text-3xl sm:text-4xl font-bold text-cocoa mt-3">
+            The Crossbody Backpack
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+          <!-- LEFT: Polaroid Gift Section -->
+          <div class="flex flex-col items-center">
+            <div
+              class="relative bg-white p-3.5 pb-6 rounded-xl shadow-polaroid border border-stripe rotate-[1deg] hover:rotate-0 transition-transform duration-300 w-full max-w-xs">
+              <div class="washi-tape"></div>
+              <div class="aspect-square rounded-lg bg-blush border border-ribbon/50 overflow-hidden">
+                <img
+                  src="assets/4-backpack.jpg"
+                  alt="Crossbody Backpack" class="w-full h-full object-cover" />
+              </div>
+              <p class="font-script text-xl text-cocoa text-center mt-3">
+                worth every treasure hunt clue ♡
+              </p>
+            </div>
+
+            <div class="mt-4 w-full max-w-xs bg-white border border-ribbon/70 rounded-2xl p-4 shadow-sm text-center">
+              <p class="font-script text-xl text-berry mb-1">A little thank you...</p>
+              <p class="text-sm text-cocoa/90 leading-relaxed">
+                <!-- EDIT YOUR PERSONAL MESSAGE HERE -->
+                Now this one deserves a special mention because you knew I wanted this! 😂 Definitely going to be put to
+                proper use, and I'm already looking forward to taking it along everywhere. Thank you for getting me
+                something I genuinely wanted!
+              </p>
+            </div>
+          </div>
+
+          <!-- RIGHT: Win-to-Proceed Game — Tricky 4-Switch & 4-Bulb Puzzle -->
+          <div class="scallop-box p-5 sm:p-6 flex flex-col justify-between h-full">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-serif italic text-xl font-bold text-cocoa">Tricky Switch Puzzle</h3>
+                <span id="bulb-status"
+                  class="text-xs font-bold px-2.5 py-1 rounded-full bg-white border border-ribbon text-berry">
+                  0 / 4 ON
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-taupe mb-4">
+                Only <strong>one unique combination</strong> lights up all 4 bulbs at once. Each switch affects multiple
+                bulbs!
+              </p>
+
+              <!-- 4 Bulbs Row -->
+              <div class="grid grid-cols-4 gap-2 bg-white rounded-2xl border border-ribbon/70 p-3 mb-4 shadow-inner">
+                <div class="flex flex-col items-center gap-1.5">
+                  <div id="bulb-R"
+                    class="w-11 h-11 rounded-full border-2 border-red-300 bg-red-50 flex items-center justify-center transition-all duration-300 shadow-sm">
+                    <span class="text-lg opacity-35 transition-opacity duration-300">💡</span>
+                  </div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-cocoa">Red</span>
+                </div>
+                <div class="flex flex-col items-center gap-1.5">
+                  <div id="bulb-B"
+                    class="w-11 h-11 rounded-full border-2 border-blue-300 bg-blue-50 flex items-center justify-center transition-all duration-300 shadow-sm">
+                    <span class="text-lg opacity-35 transition-opacity duration-300">💡</span>
+                  </div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-cocoa">Blue</span>
+                </div>
+                <div class="flex flex-col items-center gap-1.5">
+                  <div id="bulb-G"
+                    class="w-11 h-11 rounded-full border-2 border-emerald-300 bg-emerald-50 flex items-center justify-center transition-all duration-300 shadow-sm">
+                    <span class="text-lg opacity-35 transition-opacity duration-300">💡</span>
+                  </div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-cocoa">Green</span>
+                </div>
+                <div class="flex flex-col items-center gap-1.5">
+                  <div id="bulb-Y"
+                    class="w-11 h-11 rounded-full border-2 border-amber-300 bg-amber-50 flex items-center justify-center transition-all duration-300 shadow-sm">
+                    <span class="text-lg opacity-35 transition-opacity duration-300">💡</span>
+                  </div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-cocoa">Yellow</span>
+                </div>
+              </div>
+
+              <!-- 4 Tactile Toggle Switches -->
+              <div class="grid grid-cols-4 gap-2 mb-4">
+                <button onclick="toggleSwitch('R')" id="sw-R"
+                  class="flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white border-2 border-red-200 hover:border-red-400 transition-all shadow-sm cursor-pointer">
+                  <span class="w-4 h-4 rounded-full bg-red-400 shadow-inner"></span>
+                  <div
+                    class="w-10 h-5 rounded-full bg-stripe border border-ribbon relative transition-colors duration-200">
+                    <span
+                      class="sw-knob absolute top-0.5 left-0.5 w-3.5 h-3.5 rounded-full bg-white shadow transition-transform duration-200"></span>
+                  </div>
+                  <span class="text-[10px] font-bold text-taupe">OFF</span>
+                </button>
+
+                <button onclick="toggleSwitch('B')" id="sw-B"
+                  class="flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white border-2 border-blue-200 hover:border-blue-400 transition-all shadow-sm cursor-pointer">
+                  <span class="w-4 h-4 rounded-full bg-blue-400 shadow-inner"></span>
+                  <div
+                    class="w-10 h-5 rounded-full bg-stripe border border-ribbon relative transition-colors duration-200">
+                    <span
+                      class="sw-knob absolute top-0.5 left-0.5 w-3.5 h-3.5 rounded-full bg-white shadow transition-transform duration-200"></span>
+                  </div>
+                  <span class="text-[10px] font-bold text-taupe">OFF</span>
+                </button>
+
+                <button onclick="toggleSwitch('G')" id="sw-G"
+                  class="flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white border-2 border-emerald-200 hover:border-emerald-400 transition-all shadow-sm cursor-pointer">
+                  <span class="w-4 h-4 rounded-full bg-emerald-400 shadow-inner"></span>
+                  <div
+                    class="w-10 h-5 rounded-full bg-stripe border border-ribbon relative transition-colors duration-200">
+                    <span
+                      class="sw-knob absolute top-0.5 left-0.5 w-3.5 h-3.5 rounded-full bg-white shadow transition-transform duration-200"></span>
+                  </div>
+                  <span class="text-[10px] font-bold text-taupe">OFF</span>
+                </button>
+
+                <button onclick="toggleSwitch('Y')" id="sw-Y"
+                  class="flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white border-2 border-amber-200 hover:border-amber-400 transition-all shadow-sm cursor-pointer">
+                  <span class="w-4 h-4 rounded-full bg-amber-400 shadow-inner"></span>
+                  <div
+                    class="w-10 h-5 rounded-full bg-stripe border border-ribbon relative transition-colors duration-200">
+                    <span
+                      class="sw-knob absolute top-0.5 left-0.5 w-3.5 h-3.5 rounded-full bg-white shadow transition-transform duration-200"></span>
+                  </div>
+                  <span class="text-[10px] font-bold text-taupe">OFF</span>
+                </button>
+              </div>
+
+              <div class="mt-5 flex items-center justify-between">
+                <button onclick="resetSwitchGame()"
+                  class="text-xs font-semibold text-taupe hover:text-berry underline underline-offset-4 transition-colors">
+                  Reset switches
+                </button>
+                <span id="win-badge-4"
+                  class="hidden text-xs font-bold text-sageDark bg-sage/30 px-3 py-1 rounded-full border border-sage">
+                  All ON! ✓
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-10 pt-6 border-t border-ribbon/50 flex justify-center">
+            <button id="next-btn-4" disabled onclick="navigateTo(5)"
+              class="px-8 py-3.5 rounded-full font-bold text-sm sm:text-base transition-all duration-300 flex items-center gap-2 bg-stripe text-taupe border border-ribbon cursor-not-allowed">
+              <span>Find the Golden Key to unlock the finale 🔒</span>
+            </button>
+          </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PAGE 5: GRAND FINALE — ASCII TO REAL PHOTO -->
+    <!-- ========================================== -->
+    <section id="page-5" class="page-section">
+      <div class="lace-card p-6 sm:p-10 mt-6 text-center">
+        <!-- SVG Bow Topper -->
+        <div class="absolute -top-8 left-1/2 -translate-x-1/2 w-24 h-16 drop-shadow-md pointer-events-none">
+          <svg viewBox="0 0 140 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M62 45 C48 62, 34 72, 24 85 L44 76 L50 87 C56 72, 64 58, 68 48 Z" fill="#E88EA5" stroke="#C95B75"
+              stroke-width="2" />
+            <path d="M78 45 C92 62, 106 72, 116 85 L96 76 L90 87 C84 72, 76 58, 72 48 Z" fill="#E88EA5" stroke="#C95B75"
+              stroke-width="2" />
+            <path d="M65 40 C42 12, 6 12, 12 40 C16 60, 48 52, 65 44 Z" fill="#F4B6C2" stroke="#C95B75"
+              stroke-width="2" />
+            <path d="M75 40 C98 12, 134 12, 128 40 C124 60, 92 52, 75 44 Z" fill="#F4B6C2" stroke="#C95B75"
+              stroke-width="2" />
+            <rect x="59" y="30" width="22" height="22" rx="9" fill="#C95B75" />
+          </svg>
+        </div>
+
+        <div class="mt-4 mb-6">
+          <span
+            class="text-xs font-bold tracking-widest uppercase text-berry bg-stripe px-4 py-1 rounded-full border border-ribbon">
+            The Grand Finale 🎀
+          </span>
+          <h2 class="font-serif italic text-3xl sm:text-5xl font-bold text-cocoa mt-3">
+            Thank You for Everything
+          </h2>
+          <p class="text-sm text-taupe mt-2">
+            Watch "REBECCA" slowly turn into your portrait ✨
+          </p>
+        </div>
+
+        <!-- Colored "REBECCA" Characters -> Real Photo Hero Frame -->
+        <div class="max-w-md mx-auto">
+          <div class="relative p-3 bg-white rounded-3xl border-2 border-ribbon shadow-soft">
+            <div class="relative aspect-square w-full rounded-2xl overflow-hidden bg-blush border border-stripe">
+              <!-- Layer 1: Live Colored "REBECCA" Character Mosaic -->
+              <canvas id="rebecca-canvas" class="w-full h-full block"></canvas>
+
+              <!-- Layer 2: Real Photo (Slow automatic transition) -->
+              <img id="santa-real-img"
+                src="assets/5-my-santa.jpg"
+                alt="My Secret Santa" class="absolute inset-0 w-full h-full object-cover" style="opacity: 0;" />
+
+              <!-- Sparkle Sweep Overlay -->
+              <div id="sparkle-sweep" class="sparkle-sweep"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Big Thank You Letter Card -->
+        <div class="scallop-box max-w-2xl mx-auto mt-10 p-6 sm:p-10 text-left relative">
+          <div
+            class="absolute -top-3.5 left-6 px-3 py-0.5 bg-white border border-ribbon rounded-full text-xs font-bold text-berry">
+            A Note From Me
+          </div>
+
+          <h3 class="font-serif italic text-2xl sm:text-3xl font-bold text-cocoa mb-4">
+            Dear Rebecca Ma'am,
+          </h3>
+
+          <div class="space-y-4 text-sm sm:text-base text-cocoa/90 leading-relaxed font-medium">
+            <!-- EDIT YOUR LONG THANK YOU LETTER HERE -->
+            <p>
+              Okay, my turn to write for you… I figured out it was you on the very first day! Even though you warned me
+              that
+              "some mysteries are better left unsolved," I guess my confidential investigation skills actually worked!
+            </p>
+            <p>
+              Jokes aside, I am genuinely overwhelmed in the best possible way by how much thought, humor and effort
+              you put into making this Christmas special for me. Receiving not just thoughtful gifts, but lengthy,
+              hilarious letters filled with so much warmth truly means the world to me, especially since I'm still a new
+              joinee here. You never once let me feel new! instead, you made me feel completely welcomed, seen, and
+              appreciated.</p>
+            <p>
+              Thank you for crowning me "Mr. Office Celebrity," "Corporate Cartoon," and "Walking Question Mark", I will
+              treasure these titles forever right alongside my "Best Bro in the Universe" . Thank you
+              for all the laughs, the roasts, the generous well wishes, and for reminding me to keep smiling even if
+              it’s not a promotion letter.</p>
+            <p>
+              You have the absolute best elder-sister energy in the office, and I’m so grateful our paths crossed here.
+              I pray that Almighty showers you and your family with all the peace, joy, good health, and endless
+              blessings
+              you truly deserve this Christmas and in the year ahead.
+            </p>
+            <p>
+              Thank you for being the most unforgettable Secret Santa ever!</p>
+          </div>
+
+          <div class="mt-8 pt-4 border-t border-ribbon/50 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <p class="font-script text-3xl sm:text-4xl text-berry">
+              With lots of gratitude,
+              <br />Aquil Shiyon,
+              <br />Your Secret Santa Kid(Bro) ♡
+            </p>
+            <span class="text-xs font-semibold text-taupe">Merry Christmas 🎀</span>
+          </div>
+        </div>
+
+        <!-- Replay Button -->
+        <div class="mt-8">
+          <button onclick="replayFromOpening()"
+            class="px-6 py-2.5 rounded-full bg-white hover:bg-stripe text-taupe hover:text-berry border border-ribbon font-bold text-xs sm:text-sm transition-all shadow-sm">
+            Replay from Opening ↻
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =========================================
+       GAME 1: COZY MEMORY MATCH (3x4, 6 PAIRS)
+       ========================================= */
+    const memoryIcons = ['☕', '🎀', '🧁', '🌿', '✨', '💌', '☕', '🎀', '🧁', '🌿', '✨', '💌'];
+    let flippedCards = [];
+    let matchedPairs = 0;
+    let lockBoard = false;
+
+    function initMemoryGame() {
+      const grid = document.getElementById('memory-grid');
+      grid.innerHTML = '';
+      flippedCards = [];
+      matchedPairs = 0;
+      lockBoard = false;
+      document.getElementById('memory-status').textContent = '0 / 6 pairs';
+
+      const shuffled = [...memoryIcons].sort(() => Math.random() - 0.5);
+      shuffled.forEach((icon, index) => {
+        const card = document.createElement('button');
+        card.className = 'memory-card aspect-square w-full cursor-pointer focus:outline-none';
+        card.dataset.icon = icon;
+        card.dataset.index = index;
+        card.innerHTML = `
+          <div class="memory-card-inner">
+            <div class="memory-face memory-back shadow-sm">
+              <span class="text-lg opacity-80">🎀</span>
+            </div>
+            <div class="memory-face memory-front shadow-sm">
+              <span class="text-2xl sm:text-3xl">${icon}</span>
+            </div>
+          </div>
+        `;
+        card.addEventListener('click', () => flipCard(card));
+        grid.appendChild(card);
+      });
+    }
+
+    function flipCard(card) {
+      if (lockBoard || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+      card.classList.add('flipped');
+      flippedCards.push(card);
+
+      if (flippedCards.length === 2) {
+        lockBoard = true;
+        const [a, b] = flippedCards;
+        if (a.dataset.icon === b.dataset.icon) {
+          a.classList.add('matched');
+          b.classList.add('matched');
+          matchedPairs++;
+          document.getElementById('memory-status').textContent = `${matchedPairs} / 6 pairs`;
+          flippedCards = [];
+          lockBoard = false;
+          if (matchedPairs === 6) {
+            unlockNextButton(1, 'Next Gift →');
+          }
+        } else {
+          setTimeout(() => {
+            a.classList.remove('flipped');
+            b.classList.remove('flipped');
+            flippedCards = [];
+            lockBoard = false;
+          }, 650);
+        }
+      }
+    }
+
+    /* =========================================
+       GAME 2: SMALL MAZE (9x9)
+       ========================================= */
+    // 0 = cream path, 1 = pastel pink wall
+    const mazeLayout = [
+      [0, 1, 0, 0, 0, 1, 0, 0, 0],
+      [0, 1, 0, 1, 0, 1, 0, 1, 0],
+      [0, 0, 0, 1, 0, 0, 0, 1, 0],
+      [1, 1, 0, 1, 1, 1, 0, 1, 0],
+      [0, 0, 0, 0, 0, 1, 0, 0, 0],
+      [0, 1, 1, 1, 0, 1, 1, 1, 0],
+      [0, 1, 0, 0, 0, 0, 0, 1, 0],
+      [0, 1, 0, 1, 1, 1, 0, 1, 0],
+      [0, 0, 0, 1, 0, 0, 0, 0, 0],
+    ];
+    let playerPos = { x: 0, y: 0 };
+    const goalPos = { x: 8, y: 8 };
+    let mazeWon = false;
+
+    function initMazeGame() {
+      playerPos = { x: 0, y: 0 };
+      mazeWon = false;
+      document.getElementById('maze-status').textContent = 'Reach the 🌿';
+      renderMaze();
+    }
+
+    function renderMaze() {
+      const grid = document.getElementById('maze-grid');
+      grid.innerHTML = '';
+      for (let y = 0; y < 9; y++) {
+        for (let x = 0; x < 9; x++) {
+          const cell = document.createElement('div');
+          const isWall = mazeLayout[y][x] === 1;
+          cell.className = `aspect-square rounded-md flex items-center justify-center text-sm sm:text-base transition-colors ${isWall ? 'bg-roseDust/80 shadow-inner' : 'bg-blush'
+            }`;
+          if (x === playerPos.x && y === playerPos.y) {
+            cell.textContent = '🧁';
+            cell.classList.add('bg-white', 'shadow-sm');
+          } else if (x === goalPos.x && y === goalPos.y) {
+            cell.textContent = '🌿';
+          }
+          grid.appendChild(cell);
+        }
+      }
+    }
+
+    function movePlayer(dx, dy) {
+      if (mazeWon || currentPage !== 2) return;
+      const nx = playerPos.x + dx;
+      const ny = playerPos.y + dy;
+      if (nx < 0 || nx >= 9 || ny < 0 || ny >= 9) return;
+      if (mazeLayout[ny][nx] === 1) return;
+
+      playerPos = { x: nx, y: ny };
+      renderMaze();
+
+      if (nx === goalPos.x && ny === goalPos.y) {
+        mazeWon = true;
+        document.getElementById('maze-status').textContent = 'You made it! 🌿';
+        unlockNextButton(2, 'Next Gift →');
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (currentPage !== 2) return;
+      const keyMap = {
+        ArrowUp: [0, -1],
+        ArrowDown: [0, 1],
+        ArrowLeft: [-1, 0],
+        ArrowRight: [1, 0],
+        w: [0, -1],
+        W: [0, -1],
+        s: [0, 1],
+        S: [0, 1],
+        a: [-1, 0],
+        A: [-1, 0],
+        d: [1, 0],
+        D: [1, 0],
+      };
+      if (keyMap[e.key]) {
+        e.preventDefault();
+        movePlayer(keyMap[e.key][0], keyMap[e.key][1]);
+      }
+    });
+
+    /* =========================================
+       GAME 3: HIT THE MOLE 5 TIMES (3x3)
+       ========================================= */
+    let moleHits = 0;
+    let activeMoleIndex = -1;
+    let moleTimer = null;
+    let moleRunning = false;
+    let moleWon = false;
+
+    function initMoleGrid() {
+      const grid = document.getElementById('mole-grid');
+      grid.innerHTML = '';
+      for (let i = 0; i < 9; i++) {
+        const hole = document.createElement('button');
+        hole.id = `hole-${i}`;
+        hole.className =
+          'aspect-square rounded-2xl bg-gradient-to-b from-stripe to-ribbon/60 border-2 border-roseDust flex items-center justify-center shadow-inner cursor-pointer hover:border-berry active:scale-95 transition-all';
+        hole.innerHTML = `<span class="text-3xl sm:text-4xl transition-transform duration-150 scale-0">🐹</span>`;
+        hole.addEventListener('click', () => whackMole(i));
+        grid.appendChild(hole);
+      }
+    }
+
+    function startMoleGame() {
+      if (moleRunning || moleWon) return;
+      moleRunning = true;
+      document.getElementById('start-mole-btn').disabled = true;
+      document.getElementById('start-mole-btn').textContent = 'Popping... Bonk the mole!';
+      document.getElementById('start-mole-btn').classList.add('opacity-75');
+      popNextMole();
+    }
+
+    function popNextMole() {
+      if (!moleRunning || moleWon) return;
+      clearActiveMole();
+
+      activeMoleIndex = Math.floor(Math.random() * 9);
+      const hole = document.getElementById(`hole-${activeMoleIndex}`);
+      if (hole) {
+        const span = hole.querySelector('span');
+        span.textContent = '🐹';
+        span.classList.remove('scale-0');
+        span.classList.add('scale-100');
+      }
+
+      moleTimer = setTimeout(() => {
+        popNextMole();
+      }, 1050);
+    }
+
+    function clearActiveMole() {
+      if (activeMoleIndex >= 0) {
+        const prev = document.getElementById(`hole-${activeMoleIndex}`);
+        if (prev) {
+          const span = prev.querySelector('span');
+          span.classList.remove('scale-100');
+          span.classList.add('scale-0');
+        }
+      }
+      activeMoleIndex = -1;
+    }
+
+    function whackMole(index) {
+      if (!moleRunning || moleWon || index !== activeMoleIndex) return;
+      clearTimeout(moleTimer);
+      moleHits++;
+      document.getElementById('mole-score').textContent = `${moleHits} / 5 hits`;
+
+      const hole = document.getElementById(`hole-${index}`);
+      if (hole) {
+        const span = hole.querySelector('span');
+        span.textContent = '✨';
+        setTimeout(() => {
+          span.classList.remove('scale-100');
+          span.classList.add('scale-0');
+        }, 220);
+      }
+      activeMoleIndex = -1;
+
+      if (moleHits >= 5) {
+        moleWon = true;
+        moleRunning = false;
+        document.getElementById('mole-message').textContent = '5 hits! You bonked the mole like a pro ✨';
+        document.getElementById('start-mole-btn').textContent = 'Cleared! 🎀';
+        unlockNextButton(3, 'Next Gift →');
+      } else {
+        setTimeout(popNextMole, 320);
+      }
+    }
+
+    function resetMoleGame() {
+      clearTimeout(moleTimer);
+      moleHits = 0;
+      moleRunning = false;
+      moleWon = false;
+      activeMoleIndex = -1;
+      document.getElementById('mole-score').textContent = '0 / 5 hits';
+      document.getElementById('mole-message').textContent =
+        'Tap Start Game and bonk the playful mole 5 times as it pops up!';
+      const btn = document.getElementById('start-mole-btn');
+      btn.disabled = false;
+      btn.textContent = 'Start Game 🐹';
+      btn.classList.remove('opacity-75');
+      initMoleGrid();
+    }
+
+    /* =========================================
+       GAME 4: TRICKY 4-SWITCH & 4-BULB PUZZLE
+       XOR Matrix (Unique Solution: R=0, B=1, G=0, Y=1):
+         Red Bulb    = R ^ B
+         Blue Bulb   = B ^ G
+         Green Bulb  = G ^ Y
+         Yellow Bulb = R ^ G ^ Y
+       ========================================= */
+    const switchState = { R: 0, B: 0, G: 0, Y: 0 };
+    let switchWon = false;
+
+    const bulbGlowClasses = {
+      R: ['bg-red-400', 'border-red-500', 'shadow-[0_0_22px_rgba(248,113,113,0.85)]'],
+      B: ['bg-blue-400', 'border-blue-500', 'shadow-[0_0_22px_rgba(96,165,250,0.85)]'],
+      G: ['bg-emerald-400', 'border-emerald-500', 'shadow-[0_0_22px_rgba(52,211,153,0.85)]'],
+      Y: ['bg-amber-300', 'border-amber-500', 'shadow-[0_0_22px_rgba(251,191,36,0.9)]'],
+    };
+
+    const switchTrackColor = {
+      R: 'bg-red-400',
+      B: 'bg-blue-400',
+      G: 'bg-emerald-400',
+      Y: 'bg-amber-400',
+    };
+
+    function toggleSwitch(key) {
+      if (switchWon) return;
+      switchState[key] = switchState[key] ? 0 : 1;
+      updateSwitchUI();
+    }
+
+    function updateSwitchUI() {
+      const { R, B, G, Y } = switchState;
+
+      // Update switch visuals
+      ['R', 'B', 'G', 'Y'].forEach((k) => {
+        const btn = document.getElementById(`sw-${k}`);
+        const knob = btn.querySelector('.sw-knob');
+        const track = knob.parentElement;
+        const label = btn.querySelectorAll('span')[2];
+
+        if (switchState[k]) {
+          knob.classList.add('translate-x-5');
+          track.classList.remove('bg-stripe');
+          track.classList.add(switchTrackColor[k]);
+          label.textContent = 'ON';
+          label.classList.add('text-berry');
+          label.classList.remove('text-taupe');
+        } else {
+          knob.classList.remove('translate-x-5');
+          track.classList.add('bg-stripe');
+          track.classList.remove(switchTrackColor[k]);
+          label.textContent = 'OFF';
+          label.classList.remove('text-berry');
+          label.classList.add('text-taupe');
+        }
+      });
+
+      // Evaluate coupled XOR bulbs
+      const bulbs = {
+        R: R ^ B,
+        B: B ^ G,
+        G: G ^ Y,
+        Y: R ^ G ^ Y,
+      };
+
+      let onCount = 0;
+      ['R', 'B', 'G', 'Y'].forEach((k) => {
+        const el = document.getElementById(`bulb-${k}`);
+        const icon = el.querySelector('span');
+        if (bulbs[k]) {
+          onCount++;
+          el.classList.add(...bulbGlowClasses[k]);
+          icon.classList.remove('opacity-35');
+          icon.classList.add('opacity-100');
+        } else {
+          el.classList.remove(...bulbGlowClasses[k]);
+          icon.classList.add('opacity-35');
+          icon.classList.remove('opacity-100');
+        }
+      });
+
+      document.getElementById('bulb-status').textContent = `${onCount} / 4 ON`;
+
+      if (onCount === 4 && !switchWon) {
+        switchWon = true;
+        unlockNextButton(4, 'Unlock the Finale 🎀');
+      }
+    }
+
+    function toggleHint() {
+      document.getElementById('switch-hint').classList.toggle('hidden');
+    }
+
+    function resetSwitchGame() {
+      switchState.R = 0;
+      switchState.B = 0;
+      switchState.G = 0;
+      switchState.Y = 0;
+      switchWon = false;
+      updateSwitchUI();
+    }
+
+    /* =========================================
+       NAVIGATION & STATE
+       ========================================= */
+    let currentPage = 0;
+    const unlockedPages = new Set([0, 1]);
+
+    function navigateTo(pageNum) {
+      document.querySelectorAll('.page-section').forEach((sec) => {
+        sec.classList.remove('active');
+      });
+      const target = document.getElementById(`page-${pageNum}`);
+      if (target) target.classList.add('active');
+      currentPage = pageNum;
+
+      const nav = document.getElementById('progress-nav');
+      if (pageNum === 0) {
+        nav.classList.add('hidden');
+      } else {
+        nav.classList.remove('hidden');
+        updateProgressBar(pageNum);
+      }
+
+      if (pageNum === 5) {
+        startRebeccaReveal();
+      } else {
+        stopRebeccaReveal();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goToPageIfUnlocked(pageNum) {
+      if (unlockedPages.has(pageNum)) {
+        navigateTo(pageNum);
+      }
+    }
+
+    function updateProgressBar(pageNum) {
+      const pct = ((pageNum - 1) / 4) * 100;
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+      const labels = [
+        '',
+        'Chapter 1 of 5 • Coffee Mug',
+        'Chapter 2 of 5 • Peace Lily & Muffin',
+        'Chapter 3 of 5 • Perfume',
+        'Chapter 4 of 5 • Crossbody Backpack',
+        'Chapter 5 of 5 • Grand Finale',
+      ];
+      document.getElementById('progress-label').textContent = labels[pageNum] || '';
+
+      document.querySelectorAll('.progress-node').forEach((node) => {
+        const n = Number(node.dataset.node);
+        node.classList.remove('bg-berry', 'text-white', 'border-berry', 'scale-110', 'bg-sage/40', 'border-sage');
+        if (n === pageNum) {
+          node.classList.add('bg-berry', 'text-white', 'border-berry', 'scale-110');
+        } else if (unlockedPages.has(n)) {
+          node.classList.add('bg-sage/40', 'border-sage');
+        }
+      });
+    }
+
+    function unlockNextButton(pageNum, labelText) {
+      unlockedPages.add(pageNum + 1);
+      const btn = document.getElementById(`next-btn-${pageNum}`);
+      const badge = document.getElementById(`win-badge-${pageNum}`);
+      if (btn) {
+        btn.disabled = false;
+        btn.className =
+          'px-8 py-3.5 rounded-full font-bold text-sm sm:text-base transition-all duration-300 flex items-center gap-2 bg-berry hover:bg-berryDark text-white shadow-glow hover:-translate-y-0.5 cursor-pointer';
+        btn.innerHTML = `<span>${labelText}</span>`;
+      }
+      if (badge) badge.classList.remove('hidden');
+      fireConfetti();
+    }
+
+    function replayFromOpening() {
+      navigateTo(0);
+    }
+
+    /* =========================================
+       FLOATING SPARKLES & PETALS
+       ========================================= */
+    function initFloaters() {
+      const container = document.getElementById('floating-layer');
+      const items = ['🎀', '✨', '🌸', '❄️', '♡'];
+      for (let i = 0; i < 16; i++) {
+        const el = document.createElement('span');
+        el.className = 'floater select-none';
+        el.textContent = items[i % items.length];
+        el.style.left = `${Math.random() * 100}%`;
+        el.style.fontSize = `${12 + Math.random() * 14}px`;
+        el.style.animationDuration = `${12 + Math.random() * 14}s`;
+        el.style.animationDelay = `${-Math.random() * 18}s`;
+        container.appendChild(el);
+      }
+    }
+
+    /* =========================================
+       CONFETTI BURST
+       ========================================= */
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function fireConfetti() {
+      const colors = ['#F4B6C2', '#E88EA5', '#C95B75', '#B7C9B4', '#FFFFFF', '#FCE4EC'];
+      for (let i = 0; i < 85; i++) {
+        confettiParticles.push({
+          x: window.innerWidth / 2 + (Math.random() - 0.5) * 180,
+          y: window.innerHeight * 0.45,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -Math.random() * 14 - 4,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 12,
+          life: 1,
+        });
+      }
+      requestAnimationFrame(animateConfetti);
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles = confettiParticles.filter((p) => p.life > 0.02);
+      for (const p of confettiParticles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35; // gravity
+        p.rotation += p.rotSpeed;
+        p.life -= 0.014;
+        cCtx.save();
+        cCtx.globalAlpha = Math.max(p.life, 0);
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rotation * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        cCtx.restore();
+      }
+      if (confettiParticles.length > 0) {
+        requestAnimationFrame(animateConfetti);
+      }
+    }
+
+    /* =========================================
+       GRAND FINALE: COLORED "REBECCA" CHARS TO PHOTO
+       ========================================= */
+    const REBECCA_WORD = 'REBECCA';
+    const rebeccaCanvas = document.getElementById('rebecca-canvas');
+    const santaRealImg = document.getElementById('santa-real-img');
+    const REBECCA_CANVAS_SIZE = 1080;
+
+    let charCanvas = null;
+    let photoCanvas = null;
+    let maskCanvas = null;
+    let starField = [];
+    let rebeccaMosaicReady = false;
+    let revealTimeoutId = null;
+    let revealRafId = null;
+
+    function initStarField() {
+      const glyphs = ['+', '✦', '·', '*'];
+      starField = [];
+      for (let i = 0; i < 85; i++) {
+        starField.push({
+          x: Math.random() * REBECCA_CANVAS_SIZE,
+          y: Math.random() * REBECCA_CANVAS_SIZE,
+          glyph: glyphs[i % glyphs.length],
+          size: 8 + Math.random() * 10,
+          phase: Math.random() * Math.PI * 2,
+          speed: 2.2 + Math.random() * 2.5,
+        });
+      }
+    }
+
+    function renderImageToColoredChars(img) {
+      const size = REBECCA_CANVAS_SIZE;
+      const cellW = 6;
+      const cellH = 7;
+      const cols = Math.floor(size / cellW);
+      const rows = Math.floor(size / cellH);
+
+      rebeccaCanvas.width = size;
+      rebeccaCanvas.height = size;
+
+      // Offscreen photo canvas matching object-cover framing
+      photoCanvas = document.createElement('canvas');
+      photoCanvas.width = size;
+      photoCanvas.height = size;
+      const pctx = photoCanvas.getContext('2d');
+      const iw = img.naturalWidth || img.width;
+      const ih = img.naturalHeight || img.height;
+      const photoScale = Math.max(size / iw, size / ih);
+      const pdw = iw * photoScale;
+      const pdh = ih * photoScale;
+      const pdx = (size - pdw) / 2;
+      const pdy = (size - pdh) / 2;
+      pctx.drawImage(img, pdx, pdy, pdw, pdh);
+
+      // Offscreen character mosaic canvas on deep black terminal backdrop
+      charCanvas = document.createElement('canvas');
+      charCanvas.width = size;
+      charCanvas.height = size;
+      const cctx = charCanvas.getContext('2d');
+      cctx.fillStyle = '#080608';
+      cctx.fillRect(0, 0, size, size);
+
+      // Sample RGB grid from photoCanvas (graceful pastel fallback if opened via file://)
+      let data = null;
+      try {
+        const sample = document.createElement('canvas');
+        sample.width = cols;
+        sample.height = rows;
+        const sctx = sample.getContext('2d');
+        sctx.drawImage(photoCanvas, 0, 0, cols, rows);
+        data = sctx.getImageData(0, 0, cols, rows).data;
+      } catch (_err) {
+        data = null;
+      }
+
+      const fallbackPalette = ['#F4B6C2', '#E88EA5', '#C95B75', '#FCE4EC', '#B7C9B4'];
+      cctx.font = '700 7.5px "JetBrains Mono", monospace';
+      cctx.textAlign = 'center';
+      cctx.textBaseline = 'middle';
+
+      for (let y = 0; y < rows; y++) {
+        const py = y * cellH + cellH / 2;
+        for (let x = 0; x < cols; x++) {
+          const ch = REBECCA_WORD[(x + y * 3) % REBECCA_WORD.length];
+          if (data) {
+            const idx = (y * cols + x) * 4;
+            const r = Math.min(255, Math.round(data[idx] * 1.08 + 12));
+            const g = Math.min(255, Math.round(data[idx + 1] * 1.08 + 12));
+            const b = Math.min(255, Math.round(data[idx + 2] * 1.08 + 12));
+            cctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+          } else {
+            cctx.fillStyle = fallbackPalette[(x + y) % fallbackPalette.length];
+          }
+          cctx.fillText(ch, x * cellW + cellW / 2, py);
+        }
+      }
+
+      // Scratch canvas for feathered radial photo reveal
+      maskCanvas = document.createElement('canvas');
+      maskCanvas.width = size;
+      maskCanvas.height = size;
+
+      initStarField();
+
+      // Draw initial resting frame onto visible canvas
+      const ctx = rebeccaCanvas.getContext('2d');
+      ctx.fillStyle = '#080608';
+      ctx.fillRect(0, 0, size, size);
+      rebeccaMosaicReady = true;
+    }
+
+    function drawTwinklingStars(ctx, timeSec, opacityScale, minRadius, centerX, centerY) {
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (const s of starField) {
+        if (minRadius > 0) {
+          const dist = Math.hypot(s.x - centerX, s.y - centerY);
+          if (dist < minRadius) continue;
+        }
+        const alpha = (0.25 + 0.75 * (0.5 + 0.5 * Math.sin(timeSec * s.speed + s.phase))) * opacityScale;
+        if (alpha <= 0.02) continue;
+        ctx.fillStyle = `rgba(255, 240, 245, ${alpha.toFixed(3)})`;
+        ctx.font = `700 ${s.size.toFixed(1)}px "JetBrains Mono", monospace`;
+        ctx.fillText(s.glyph, s.x, s.y);
+      }
+      ctx.restore();
+    }
+
+    function stopRebeccaReveal() {
+      if (revealTimeoutId !== null) {
+        clearTimeout(revealTimeoutId);
+        revealTimeoutId = null;
+      }
+      if (revealRafId !== null) {
+        cancelAnimationFrame(revealRafId);
+        revealRafId = null;
+      }
+    }
+
+    function startRebeccaReveal() {
+      stopRebeccaReveal();
+      santaRealImg.style.opacity = '0';
+
+      const sweep = document.getElementById('sparkle-sweep');
+      if (sweep) sweep.classList.remove('active');
+
+      const runTransition = () => {
+        if (currentPage !== 5 || !charCanvas || !photoCanvas || !maskCanvas) return;
+
+        const ctx = rebeccaCanvas.getContext('2d');
+        const mctx = maskCanvas.getContext('2d');
+        const size = REBECCA_CANVAS_SIZE;
+        const cx = size * 0.5;
+        const cy = size * 0.46;
+        const maxRadius = Math.hypot(size * 0.6, size * 0.6);
+
+        // Video timeline durations (ms)
+        const printDuration = 2800;   // Phase 1: row-by-row colored REBECCA print-in
+        const glowDuration = 2200;    // Phase 2: full colored REBECCA shimmer & starlight
+        const morphDuration = 6200;   // Phase 3: slow radial transition from REBECCA chars -> real image
+        const totalDuration = printDuration + glowDuration + morphDuration;
+
+        const startTime = performance.now();
+        let sweepTriggered = false;
+
+        function step(now) {
+          if (currentPage !== 5) return;
+          const elapsed = now - startTime;
+          const timeSec = elapsed / 1000;
+
+          ctx.fillStyle = '#080608';
+          ctx.fillRect(0, 0, size, size);
+
+          if (elapsed < printDuration) {
+            // PHASE 1: Progressive top-to-bottom typing print of colored "REBECCA" chars
+            const p = elapsed / printDuration;
+            const easedP = 1 - Math.pow(1 - p, 2);
+            const revealH = Math.max(1, Math.floor(easedP * size));
+
+            // Twinkling stars in the dark unprinted area
+            drawTwinklingStars(ctx, timeSec, 0.55, 0, cx, cy);
+
+            // Printed rows of colored REBECCA characters
+            ctx.drawImage(charCanvas, 0, 0, size, revealH, 0, 0, size, revealH);
+
+            // Ragged typing head on current scanline
+            const headY = revealH;
+            const headW = Math.floor(((Math.sin(elapsed * 0.045) * 0.5 + 0.5) * 0.7 + 0.25) * size);
+            if (headY + 7 <= size) {
+              ctx.drawImage(charCanvas, 0, headY, headW, 7, 0, headY, headW, 7);
+            }
+
+            // Soft glowing scanline beam at the leading edge
+            const scanGrad = ctx.createLinearGradient(0, Math.max(0, headY - 26), 0, headY + 12);
+            scanGrad.addColorStop(0, 'rgba(244, 182, 194, 0)');
+            scanGrad.addColorStop(0.65, 'rgba(244, 182, 194, 0.28)');
+            scanGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = scanGrad;
+            ctx.fillRect(0, Math.max(0, headY - 26), size, 38);
+          } else if (elapsed < printDuration + glowDuration) {
+            // PHASE 2: Full colored "REBECCA" portrait shimmer + gentle radial focus like the reference video
+            const p = (elapsed - printDuration) / glowDuration;
+            ctx.drawImage(charCanvas, 0, 0);
+
+            // Subtle breathing radial vignette + glowing center
+            const pulse = 0.5 + 0.5 * Math.sin(p * Math.PI * 2);
+            const vig = ctx.createRadialGradient(cx, cy, size * (0.22 + 0.05 * pulse), cx, cy, size * 0.72);
+            vig.addColorStop(0, 'rgba(255, 235, 240, 0.06)');
+            vig.addColorStop(0.65, 'rgba(8, 6, 8, 0.12)');
+            vig.addColorStop(1, 'rgba(8, 6, 8, 0.55)');
+            ctx.fillStyle = vig;
+            ctx.fillRect(0, 0, size, size);
+
+            // Shimmering stars around outer region
+            drawTwinklingStars(ctx, timeSec, 0.75, size * 0.26, cx, cy);
+          } else {
+            // PHASE 3: Slow radial bloom from colored "REBECCA" characters to real "my santa" image
+            const p = Math.min((elapsed - printDuration - glowDuration) / morphDuration, 1);
+            const eased = p < 0.5
+              ? 2 * p * p
+              : 1 - Math.pow(-2 * p + 2, 2) / 2;
+
+            // Base layer: colored "REBECCA" characters
+            ctx.drawImage(charCanvas, 0, 0);
+
+            // Prepare feathered radial reveal of photoCanvas on maskCanvas
+            mctx.globalCompositeOperation = 'source-over';
+            mctx.clearRect(0, 0, size, size);
+            mctx.drawImage(photoCanvas, 0, 0);
+
+            const outerR = Math.max(10, eased * (maxRadius + 240));
+            const innerR = Math.max(0, outerR - 260);
+            const maskGrad = mctx.createRadialGradient(cx, cy, innerR, cx, cy, outerR);
+            maskGrad.addColorStop(0, 'rgba(0, 0, 0, 1)');
+            maskGrad.addColorStop(0.6, `rgba(0, 0, 0, ${(0.75 + 0.25 * eased).toFixed(3)})`);
+            maskGrad.addColorStop(1, `rgba(0, 0, 0, ${Math.max(0, (p - 0.78) / 0.22).toFixed(3)})`);
+
+            mctx.globalCompositeOperation = 'destination-in';
+            mctx.fillStyle = maskGrad;
+            mctx.fillRect(0, 0, size, size);
+
+            // Draw smoothly emerging real photo over the colored "REBECCA" portrait
+            ctx.drawImage(maskCanvas, 0, 0);
+
+            // Luminous pastel transition ring + stars fading out as photo completes
+            if (p < 0.96) {
+              const ringAlpha = (1 - p) * 0.45;
+              const ringGrad = ctx.createRadialGradient(cx, cy, Math.max(0, innerR - 40), cx, cy, outerR + 30);
+              ringGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+              ringGrad.addColorStop(0.55, `rgba(244, 182, 194, ${ringAlpha.toFixed(3)})`);
+              ringGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+              ctx.fillStyle = ringGrad;
+              ctx.fillRect(0, 0, size, size);
+
+              drawTwinklingStars(ctx, timeSec, (1 - p) * 0.85, Math.max(0, innerR * 0.85), cx, cy);
+            }
+
+            if (!sweepTriggered && p >= 0.72 && sweep) {
+              sweepTriggered = true;
+              void sweep.offsetWidth;
+              sweep.classList.add('active');
+            }
+          }
+
+          if (elapsed < totalDuration) {
+            revealRafId = requestAnimationFrame(step);
+          } else {
+            revealRafId = null;
+            santaRealImg.style.opacity = '1';
+            fireConfetti();
+          }
+        }
+
+        revealRafId = requestAnimationFrame(step);
+      };
+
+      if (rebeccaMosaicReady) {
+        runTransition();
+      } else if (santaRealImg.complete && santaRealImg.naturalWidth > 0) {
+        renderImageToColoredChars(santaRealImg);
+        runTransition();
+      } else {
+        santaRealImg.addEventListener(
+          'load',
+          () => {
+            if (!rebeccaMosaicReady) renderImageToColoredChars(santaRealImg);
+            runTransition();
+          },
+          { once: true }
+        );
+      }
+    }
+
+    /* =========================================
+       BACKGROUND MUSIC LOOP & MUTE BUTTON
+       ========================================= */
+    const bgMusic = document.getElementById('bg-music');
+    const muteBtn = document.getElementById('mute-btn');
+    let musicMuted = false;
+
+    function updateMuteButtonUI() {
+      if (!muteBtn) return;
+      muteBtn.textContent = musicMuted ? '🔇' : '🔊';
+      muteBtn.setAttribute('aria-pressed', String(musicMuted));
+      muteBtn.setAttribute('aria-label', musicMuted ? 'Unmute background music' : 'Mute background music');
+      muteBtn.title = musicMuted ? 'Unmute music' : 'Mute music';
+    }
+
+    function tryPlayBackgroundMusic() {
+      if (!bgMusic || musicMuted) return;
+      const playPromise = bgMusic.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // Browser blocked unmuted autoplay; resume automatically on first user gesture
+        });
+      }
+    }
+
+    function toggleMusicMute(event) {
+      if (event) event.stopPropagation();
+      musicMuted = !musicMuted;
+      if (bgMusic) {
+        bgMusic.muted = musicMuted;
+        if (!musicMuted && bgMusic.paused) {
+          tryPlayBackgroundMusic();
+        }
+      }
+      updateMuteButtonUI();
+    }
+
+    function initBackgroundMusic() {
+      if (!bgMusic) return;
+      bgMusic.loop = true;
+      bgMusic.muted = musicMuted;
+      updateMuteButtonUI();
+      tryPlayBackgroundMusic();
+
+      const resumeOnFirstInteraction = (e) => {
+        if (muteBtn && muteBtn.contains(e.target)) return;
+        if (!musicMuted && bgMusic.paused) {
+          tryPlayBackgroundMusic();
+        }
+      };
+
+      const cleanupInteractionListeners = () => {
+        window.removeEventListener('pointerdown', resumeOnFirstInteraction, true);
+        window.removeEventListener('click', resumeOnFirstInteraction, true);
+        window.removeEventListener('keydown', resumeOnFirstInteraction, true);
+      };
+
+      bgMusic.addEventListener('playing', cleanupInteractionListeners, { once: true });
+      window.addEventListener('pointerdown', resumeOnFirstInteraction, true);
+      window.addEventListener('click', resumeOnFirstInteraction, true);
+      window.addEventListener('keydown', resumeOnFirstInteraction, true);
+    }
+
+    /* =========================================
+       INIT ON LOAD
+       ========================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      initFloaters();
+      initMemoryGame();
+      initMazeGame();
+      initMoleGrid();
+      updateSwitchUI();
+      initBackgroundMusic();
+      if (santaRealImg.complete && santaRealImg.naturalWidth > 0) {
+        renderImageToColoredChars(santaRealImg);
+      } else {
+        santaRealImg.addEventListener('load', () => {
+          renderImageToColoredChars(santaRealImg);
+        }, { once: true });
+      }
+    });
+  </script>
+</body>
+
+</html>
